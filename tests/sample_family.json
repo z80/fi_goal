@@ -1,0 +1,278 @@
+{
+ "format": "fi_goal",
+ "version": 1,
+ "records": {
+  "settings": {
+   "settings": {
+    "name": "Miller family",
+    "plan_start": "2025-12-01",
+    "years": 25,
+    "inflation": 0.03,
+    "loss_return": 0.09
+   }
+  },
+  "goal": {
+   "goal": {
+    "mode": "amount",
+    "cents": 180000000,
+    "prices_of": "2025-12-01",
+    "rate": 0.035,
+    "target_date": ""
+   }
+  },
+  "expenses": {
+   "expenses": {
+    "mode": "total",
+    "cents": 6300000,
+    "prices_of": "2025-12-01"
+   }
+  },
+  "breaks": {
+   "breaks": {
+    "mode": "savings"
+   }
+  },
+  "person": {
+   "me": {
+    "name": "Alex"
+   }
+  },
+  "job": {
+   "job": {
+    "name": "Current job",
+    "person": "me",
+    "start": "",
+    "end": "2037-01-01",
+    "method": "entered",
+    "covers_all": true,
+    "contributions": {
+     "savings": {
+      "paycheck": 10000,
+      "monthly": 0,
+      "bonus": 0,
+      "bonus_month": 7
+     },
+     "brokerage": {
+      "paycheck": 200000,
+      "monthly": 0,
+      "bonus": 1500000,
+      "bonus_month": 3
+     },
+     "401k": {
+      "paycheck": 90000,
+      "monthly": 0,
+      "bonus": 0,
+      "bonus_month": 7
+     }
+    }
+   }
+  },
+  "destination": {
+   "savings": {
+    "name": "Savings account",
+    "color": "4cc38a",
+    "market": "cash",
+    "mean": 0.033,
+    "volatility": 0.005,
+    "order": 1,
+    "open": "always"
+   },
+   "brokerage": {
+    "name": "Brokerage",
+    "color": "5b8def",
+    "market": "stocks",
+    "mean": 0.09,
+    "volatility": 0.15,
+    "order": 2,
+    "share": 1.0,
+    "open": "always"
+   },
+   "401k": {
+    "name": "401k",
+    "color": "c4a7ff",
+    "market": "stocks",
+    "mean": 0.09,
+    "volatility": 0.15,
+    "order": 3,
+    "person": "me",
+    "open": "date",
+    "open_date": "2046-06-01"
+   }
+  },
+  "allowance": {
+   "weekly": {
+    "cents": 100000,
+    "period": "week",
+    "start_day": 5,
+    "from": "2025-11-29"
+   }
+  },
+  "checkpoint": {
+   "s0": {
+    "date": "2025-12-01",
+    "balances": {
+     "savings": 2000000,
+     "brokerage": 26000000,
+     "401k": 18000000
+    }
+   },
+   "s1": {
+    "date": "2026-04-15",
+    "balances": {
+     "savings": 2140000,
+     "brokerage": 30650000,
+     "401k": 19640000
+    }
+   },
+   "s2": {
+    "date": "2026-08-30",
+    "balances": {
+     "savings": 2270000,
+     "brokerage": 33490000,
+     "401k": 20680000
+    }
+   },
+   "s3": {
+    "date": "2026-12-05",
+    "balances": {
+     "savings": 2360000,
+     "brokerage": 33820000,
+     "401k": 21050000
+    }
+   }
+  },
+  "saved_plan": {
+   "original": {
+    "name": "Original plan",
+    "date": "2025-12-01",
+    "data": {
+     "start": "2025-12-01",
+     "balances": {
+      "savings": 2000000,
+      "brokerage": 26000000,
+      "401k": 18000000
+     },
+     "source": {
+      "settings": [
+       {
+        "name": "Miller family",
+        "plan_start": "2025-12-01",
+        "years": 25,
+        "inflation": 0.03,
+        "loss_return": 0.09,
+        "id": "settings"
+       }
+      ],
+      "goal": [
+       {
+        "mode": "amount",
+        "cents": 180000000,
+        "prices_of": "2025-12-01",
+        "rate": 0.035,
+        "target_date": "",
+        "id": "goal"
+       }
+      ],
+      "expenses": [
+       {
+        "mode": "total",
+        "cents": 6300000,
+        "prices_of": "2025-12-01",
+        "id": "expenses"
+       }
+      ],
+      "breaks": [
+       {
+        "mode": "savings",
+        "id": "breaks"
+       }
+      ],
+      "person": [
+       {
+        "name": "Alex",
+        "id": "me"
+       }
+      ],
+      "job": [
+       {
+        "name": "Current job",
+        "person": "me",
+        "start": "",
+        "end": "2037-01-01",
+        "method": "entered",
+        "covers_all": true,
+        "contributions": {
+         "savings": {
+          "paycheck": 10000,
+          "monthly": 0,
+          "bonus": 0,
+          "bonus_month": 7
+         },
+         "brokerage": {
+          "paycheck": 200000,
+          "monthly": 0,
+          "bonus": 1500000,
+          "bonus_month": 3
+         },
+         "401k": {
+          "paycheck": 90000,
+          "monthly": 0,
+          "bonus": 0,
+          "bonus_month": 7
+         }
+        },
+        "id": "job"
+       }
+      ],
+      "destination": [
+       {
+        "name": "Savings account",
+        "color": "4cc38a",
+        "market": "cash",
+        "mean": 0.033,
+        "volatility": 0.005,
+        "order": 1,
+        "open": "always",
+        "id": "savings"
+       },
+       {
+        "name": "Brokerage",
+        "color": "5b8def",
+        "market": "stocks",
+        "mean": 0.09,
+        "volatility": 0.15,
+        "order": 2,
+        "share": 1.0,
+        "open": "always",
+        "id": "brokerage"
+       },
+       {
+        "name": "401k",
+        "color": "c4a7ff",
+        "market": "stocks",
+        "mean": 0.09,
+        "volatility": 0.15,
+        "order": 3,
+        "person": "me",
+        "open": "date",
+        "open_date": "2046-06-01",
+        "id": "401k"
+       }
+      ],
+      "allowance": [
+       {
+        "cents": 100000,
+        "period": "week",
+        "start_day": 5,
+        "from": "2025-11-29",
+        "id": "weekly"
+       }
+      ],
+      "bill": [],
+      "trip": []
+     }
+    }
+   }
+  }
+ }
+}

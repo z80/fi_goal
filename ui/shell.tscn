@@ -1,0 +1,85 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/shell.gd" id="1"]
+
+[node name="Shell" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Margin" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Body" type="BoxContainer" parent="Margin"]
+unique_name_in_owner = true
+
+[node name="Tabs" type="BoxContainer" parent="Margin/Body"]
+unique_name_in_owner = true
+theme_override_constants/separation = 6
+
+[node name="Page" type="VBoxContainer" parent="Margin/Body"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Top" type="HBoxContainer" parent="Margin/Body/Page"]
+
+[node name="Title" type="Label" parent="Margin/Body/Page/Top"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+clip_text = true
+theme_override_font_sizes/font_size = 20
+
+[node name="Status" type="Label" parent="Margin/Body/Page/Top"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 12
+
+[node name="Undo" type="Button" parent="Margin/Body/Page/Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 42)
+text = "Undo"
+
+[node name="Sync" type="Button" parent="Margin/Body/Page/Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 42)
+text = "Sync"
+toggle_mode = true
+
+[node name="Screen" type="MarginContainer" parent="Margin/Body/Page"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Dialogs" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Notice" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 8.0
+offset_bottom = 58.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="NoticeText" type="Label" parent="Notice"]
+unique_name_in_owner = true

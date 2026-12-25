@@ -1,0 +1,76 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/purchase/purchase_screen.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/chart/chart_view.tscn" id="2"]
+
+[node name="PurchaseScreen" type="BoxContainer"]
+script = ExtResource("1")
+
+[node name="Left" type="VBoxContainer" parent="."]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Bar" type="HBoxContainer" parent="Left"]
+unique_name_in_owner = true
+
+[node name="Head" type="PanelContainer" parent="Left"]
+
+[node name="Column" type="VBoxContainer" parent="Left/Head"]
+theme_override_constants/separation = 2
+
+[node name="Loss" type="Label" parent="Left/Head/Column"]
+unique_name_in_owner = true
+
+[node name="Hint" type="Label" parent="Left/Head/Column"]
+unique_name_in_owner = true
+autowrap_mode = 3
+
+[node name="LossTitle" type="Label" parent="Left"]
+unique_name_in_owner = true
+text = "Money lost by each date"
+
+[node name="LossChart" parent="Left" instance=ExtResource("2")]
+unique_name_in_owner = true
+
+[node name="SavingsTitle" type="Label" parent="Left"]
+unique_name_in_owner = true
+text = "Savings counted, with and without"
+
+[node name="SavingsChart" parent="Left" instance=ExtResource("2")]
+unique_name_in_owner = true
+
+[node name="Options" type="HFlowContainer" parent="Left"]
+unique_name_in_owner = true
+
+[node name="Side" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+size_flags_vertical = 3
+
+[node name="Scroll" type="ScrollContainer" parent="Side"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Panels" type="VBoxContainer" parent="Side/Scroll"]
+size_flags_horizontal = 3
+
+[node name="InputPanel" type="PanelContainer" parent="Side/Scroll/Panels"]
+
+[node name="Inputs" type="VBoxContainer" parent="Side/Scroll/Panels/InputPanel"]
+unique_name_in_owner = true
+theme_override_constants/separation = 4
+
+[node name="ReceiptPanel" type="PanelContainer" parent="Side/Scroll/Panels"]
+
+[node name="Receipt" type="VBoxContainer" parent="Side/Scroll/Panels/ReceiptPanel"]
+unique_name_in_owner = true
+theme_override_constants/separation = 4
+
+[node name="CheaperPanel" type="PanelContainer" parent="Side/Scroll/Panels"]
+
+[node name="Cheaper" type="VBoxContainer" parent="Side/Scroll/Panels/CheaperPanel"]
+unique_name_in_owner = true
+theme_override_constants/separation = 4
+
+[node name="Buttons" type="HBoxContainer" parent="Side"]
+unique_name_in_owner = true

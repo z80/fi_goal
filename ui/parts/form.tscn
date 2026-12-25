@@ -1,0 +1,74 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/parts/form.gd" id="1"]
+
+[node name="Form" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+unique_name_in_owner = true
+
+[node name="Column" type="VBoxContainer" parent="Center/Panel"]
+
+[node name="Title" type="Label" parent="Center/Panel/Column"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 19
+
+[node name="Scroll" type="ScrollContainer" parent="Center/Panel/Column"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Fields" type="VBoxContainer" parent="Center/Panel/Column/Scroll"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="Error" type="Label" parent="Center/Panel/Column"]
+unique_name_in_owner = true
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Panel/Column"]
+unique_name_in_owner = true
+
+[node name="Remove" type="Button" parent="Center/Panel/Column/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 46)
+
+[node name="Space" type="Control" parent="Center/Panel/Column/Buttons"]
+size_flags_horizontal = 3
+
+[node name="Cancel" type="Button" parent="Center/Panel/Column/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 46)
+text = "Cancel"
+
+[node name="Save" type="Button" parent="Center/Panel/Column/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 46)
+text = "Save"

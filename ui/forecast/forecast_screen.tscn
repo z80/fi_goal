@@ -1,0 +1,95 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/forecast/forecast_screen.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/chart/chart_view.tscn" id="2"]
+
+[node name="ForecastScreen" type="VBoxContainer"]
+script = ExtResource("1")
+
+[node name="Cards" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+
+[node name="Card1" type="PanelContainer" parent="Cards"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="Column" type="VBoxContainer" parent="Cards/Card1"]
+theme_override_constants/separation = 4
+
+[node name="Name1" type="Label" parent="Cards/Card1/Column"]
+unique_name_in_owner = true
+clip_text = true
+
+[node name="Value1" type="Label" parent="Cards/Card1/Column"]
+unique_name_in_owner = true
+
+[node name="Note1" type="Label" parent="Cards/Card1/Column"]
+unique_name_in_owner = true
+clip_text = true
+
+[node name="Card2" type="PanelContainer" parent="Cards"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="Column" type="VBoxContainer" parent="Cards/Card2"]
+theme_override_constants/separation = 4
+
+[node name="Name2" type="Label" parent="Cards/Card2/Column"]
+unique_name_in_owner = true
+clip_text = true
+
+[node name="Value2" type="Label" parent="Cards/Card2/Column"]
+unique_name_in_owner = true
+
+[node name="Note2" type="Label" parent="Cards/Card2/Column"]
+unique_name_in_owner = true
+clip_text = true
+
+[node name="Card3" type="PanelContainer" parent="Cards"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="Column" type="VBoxContainer" parent="Cards/Card3"]
+theme_override_constants/separation = 4
+
+[node name="Name3" type="Label" parent="Cards/Card3/Column"]
+unique_name_in_owner = true
+clip_text = true
+
+[node name="Value3" type="Label" parent="Cards/Card3/Column"]
+unique_name_in_owner = true
+
+[node name="Note3" type="Label" parent="Cards/Card3/Column"]
+unique_name_in_owner = true
+clip_text = true
+
+[node name="Main" type="HBoxContainer" parent="."]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Left" type="VBoxContainer" parent="Main"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Chart" parent="Main/Left" instance=ExtResource("2")]
+unique_name_in_owner = true
+
+[node name="Ranges" type="HBoxContainer" parent="Main/Left"]
+unique_name_in_owner = true
+
+[node name="Side" type="PanelContainer" parent="Main"]
+unique_name_in_owner = true
+size_flags_vertical = 3
+
+[node name="Scroll" type="ScrollContainer" parent="Main/Side"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Options" type="VBoxContainer" parent="Main/Side/Scroll"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Chips" type="HFlowContainer" parent="."]
+unique_name_in_owner = true

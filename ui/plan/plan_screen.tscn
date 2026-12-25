@@ -1,0 +1,21 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/plan/plan_screen.gd" id="1"]
+
+[node name="PlanScreen" type="ScrollContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+script = ExtResource("1")
+
+[node name="Columns" type="BoxContainer" parent="."]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="First" type="VBoxContainer" parent="Columns"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="Second" type="VBoxContainer" parent="Columns"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
