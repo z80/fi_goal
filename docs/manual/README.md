@@ -12,13 +12,14 @@ A family can share one budget. You can also use the app alone.
 | I want to | Read |
 |---|---|
 | Log purchases and see what is left | [Allowance](allowance.md) |
+| Log insurance, taxes and trips, and see what a year costs | [Spending](spending.md) |
 | Join a family or sync my phone | [Family](family.md) |
 | See what a car really costs | [Purchases](purchases.md) |
 | Record accounts, deposits, expenses and the goal | [Savings](savings.md) |
 | Understand the forecast chart | [Forecast](forecast.md) |
 | Fix a problem | [Help](help.md) |
 
-Members of a family who may not see savings need only Allowance, Family and Purchases. The app does not show them the rest.
+Members of a family who may not see savings need only Allowance, Spending, Family and Purchases. The app does not show them the rest.
 
 All examples in this guide use a made-up family: Alex, Sam and Kim.
 
@@ -26,10 +27,11 @@ All examples in this guide use a made-up family: Alex, Sam and Kim.
 
 | Tab | What it is for |
 |---|---|
-| **Allowance** | Today's money: the burndown chart, purchases and bills |
+| **Allowance** | Everyday money: the burndown chart and your purchases |
+| **Spending** | Large payments, and what the whole year costs |
 | **Forecast** | Your savings over the years. Only for people who may see savings |
-| **Purchase** | The true cost of something big |
-| **Plan** | Accounts, goal, jobs, expenses, bills and trips |
+| **Purchase** | The true cost of something big. Only for looking |
+| **Plan** | Accounts, goal, jobs and planned expenses |
 | **Family** | Sharing, people, books, history and settings of this device |
 
 On a computer the tabs are on the left. On a phone, or in a narrow window, they are at the bottom.
@@ -38,6 +40,8 @@ Next to the title:
 
 - **Sync** exchanges changes with your family. See [Family](family.md).
 - **Undo** takes back your last change. It is not shown on phones; there, use **Latest changes** on the Family tab.
+
+On a computer, rest the mouse on something to read what it means. You can switch these texts off on the Family tab, under **This device**.
 
 Dates are written year first: `2026-12-31`.
 

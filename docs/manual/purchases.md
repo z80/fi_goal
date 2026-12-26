@@ -4,7 +4,7 @@ The **Purchase** tab shows what something big really costs. A car costs its pric
 
 ![The true cost of a car](images/purchase.png)
 
-Nothing you do here counts as spending. To record something you bought, use the [Allowance](allowance.md) tab.
+Nothing you do here counts as spending. To record something you bought, use the [Allowance](allowance.md) or [Spending](spending.md) tab.
 
 ## Check a purchase
 
@@ -30,18 +30,17 @@ Move the two sliders to try another price or down payment. The dashed line in th
 
 A larger down payment saves interest, but can still cost more in the end, if your savings are expected to earn more than the loan costs. The loan rate is certain; the return on savings is not.
 
-## Decide
+## Keep it for later
 
-| Button | What it does |
-|---|---|
-| **Sleep on it** | Saves it as an idea. Ideas change nothing else |
-| **Hold to commit** | Hold for three seconds. It becomes planned and counts in the forecast |
-| **Hold: bought it** | Hold again once you have bought it |
-| **Back to idea** | Takes the decision back |
+Press **Sleep on it** to save the purchase as an idea. You can choose it again in the menu at the top, change it with **Edit**, or delete it there.
 
-After you have bought it, report your balances as usual. Payments already made are then part of the balance, and the forecast counts only the ones still to come.
+Ideas are only for looking. They change neither the allowance, nor your spending, nor the forecast.
 
-If the payments are already part of your yearly expenses, leave the purchase as an idea. Otherwise they are counted twice.
+**When you really buy it:**
+
+- Log what you pay on the [Spending](spending.md) tab.
+- Add the monthly payments as a planned expense, so that they are part of your yearly spending.
+- Report your balances as usual. They then show what is left.
 
 An idea with a date in the past is treated as if you bought it today.
 

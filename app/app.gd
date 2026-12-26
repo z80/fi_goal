@@ -15,7 +15,7 @@ var dialogs: Control
 var phone := false
 
 const DEFAULT_PREFS := {
-	"theme": "system", "log": true, "excluded": [], "pace": "planned", "include_planned": true, "median": false,
+	"theme": "system", "log": true, "excluded": [], "pace": "planned", "alone": false, "tips": true, "median": false,
 	"layers": {"plan": true, "plan_range": false, "real": true, "today": true, "today_range": true, "goal": true},
 	"book": "", "books": [], "paths": 0}
 
@@ -112,6 +112,7 @@ func open_book(id: String, empty := false) -> void:
 			_seed()
 	prefs.book = id
 	save_prefs()
+	_convert_trips()
 	book_changed.emit(Schema.KINDS.keys())
 
 
@@ -131,6 +132,23 @@ func discard_book(id: String, previous: String) -> void:
 
 func _on_changed(kinds: Array) -> void:
 	book_changed.emit(kinds)
+
+
+## Older versions kept trips apart from bills. They become planned expenses, and their payments follow.
+## A joined app leaves this to the master.
+func _convert_trips() -> void:
+	if book.meta.mode == "joined" or book.list("trip").is_empty():
+		return
+	var changes := []
+	for trip in book.list("trip"):
+		changes.append({"k": "bill", "r": trip.id, "f": {"name": trip.name, "cents": trip.cents, "unit": "years" if trip.yearly else "once", "every": 1,
+			"next": trip.from, "area": "travel", "pause": trip.pause}})
+		changes.append({"k": "trip", "r": trip.id, "f": {}, "del": true})
+		for purchase in book.list("purchase"):
+			if purchase.charge == "trip:" + trip.id:
+				changes.append({"k": "purchase", "r": purchase.id, "f": {"charge": "bill:" + trip.id, "due": trip.from, "area": "travel"}})
+	if report(book.commit(changes)):
+		book.forget_undo()
 
 
 ## Starting values: three empty accounts, a weekly allowance from Saturday and the default goal.

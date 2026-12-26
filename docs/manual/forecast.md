@@ -25,13 +25,19 @@ The ring marks where the forecast reaches the goal.
 
 - **Goal reached:** the date when the middle line crosses the goal. Below it is the date of the original plan. If the goal has a target date, you see the chance of reaching it by then.
 - **Ahead of plan** or **Behind plan:** the difference to the original plan today. "Saving" is what you put in more or less than planned. "Market" is the rest.
-- **Runs out before locked accounts open:** how often the money is gone before, for example, the 401k opens. Shown on computers only.
+- **Runs out before locked accounts open:** how often the money is gone before, for example, the 401k opens. Shown on computers only. With **Leave savings alone** nothing is taken out, so nothing runs out.
 
 ## Try things out
 
 **Change a date.** Drag the line **Current job ends** to the left or right. The forecast follows. When you let go, the new date is saved. Press **Undo** to go back.
 
 **Leave accounts out.** Untick an account under **Count in the total**. This answers questions such as "How am I doing without the 401k?" It changes only what is counted, not the plan. The goal stays the same.
+
+**Leave savings alone.** After your job ends, the forecast takes your living expenses out of your savings. Tick **Leave savings alone** to see how they would grow if nothing were taken out, as if someone else paid your expenses. Untick it to go back. Your plan is not changed.
+
+![Savings left alone](images/forecast_alone.png)
+
+Saving still stops when the job ends. The original plan and the Purchase tab follow the switch, so that everything stays comparable.
 
 **Compare with the original plan.** Tick **its range** below **Original plan**, then press **So far**.
 

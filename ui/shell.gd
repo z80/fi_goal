@@ -4,6 +4,7 @@ extends Control
 const PHONE_WIDTH := 700.0
 const SCREENS := {
 	"Allowance": preload("res://ui/allowance/allowance_screen.tscn"),
+	"Spending": preload("res://ui/spending/spending_screen.tscn"),
 	"Forecast": preload("res://ui/forecast/forecast_screen.tscn"),
 	"Purchase": preload("res://ui/purchase/purchase_screen.tscn"),
 	"Plan": preload("res://ui/plan/plan_screen.tscn"),
@@ -47,6 +48,7 @@ func _process(_delta: float) -> void:
 
 
 func _arrange() -> void:
+	Help.enabled = App.prefs.tips and not App.phone
 	%Body.vertical = App.phone
 	%Tabs.vertical = not App.phone
 	%Body.move_child(%Tabs, 1 if App.phone else 0)
@@ -56,6 +58,10 @@ func _arrange() -> void:
 		var safe := DisplayServer.get_display_safe_area()
 		%Margin.add_theme_constant_override("margin_top", 10 + int(safe.position.y / get_window().content_scale_factor))
 	%Undo.visible = not App.phone
+	%Tabs.add_theme_constant_override("separation", 3 if App.phone else 6)
+	Help.on(%Undo, "undo")
+	Help.on(%Sync, "sync")
+	Help.on(%Status, "status")
 
 
 func open_names() -> Array:
@@ -63,6 +69,7 @@ func open_names() -> Array:
 
 
 func _open(title: String) -> void:
+	Help.enabled = App.prefs.tips and not App.phone
 	if not title in open_names():
 		title = "Allowance"
 	current = title
@@ -73,13 +80,14 @@ func _open(title: String) -> void:
 		tab.button_pressed = name == title
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if App.phone:
-			tab.add_theme_font_size_override("font_size", 12)
+			tab.add_theme_font_size_override("font_size", 11)
 			for state in ["normal", "hover", "pressed", "hover_pressed"]:
 				var tight: StyleBoxFlat = get_theme_stylebox(state, "Button").duplicate()
 				tight.set_content_margin_all(2)
 				tab.add_theme_stylebox_override(state, tight)
 		else:
 			tab.custom_minimum_size.x = 120
+		Help.on(tab, "tab:" + name)
 		%Tabs.add_child(tab)
 	Ui.clear(%Screen)
 	screen = SCREENS[title].instantiate()

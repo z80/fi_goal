@@ -1,6 +1,6 @@
 # Family
 
-A family shares one **book**: the same allowance, purchases, bills and trips, and for some people also the savings.
+A family shares one **book**: the same allowance, purchases, large payments and planned expenses, and for some people also the savings.
 
 One computer is the **master**. The other devices sync with it on your home Wi-Fi. There is no server and no internet account.
 
@@ -47,10 +47,10 @@ While the buttons are down, new purchases appear on the other devices right away
 
 | | Member | Editor | Owner |
 |---|---|---|---|
-| Log purchases, change own ones | yes | yes | yes |
+| Log purchases and large payments, change own ones | yes | yes | yes |
 | Change own jobs and income | yes | yes | yes |
-| Change other people's purchases | no | yes | yes |
-| Change the allowance, bills and trips | no | yes | yes |
+| Change other people's purchases and payments | no | yes | yes |
+| Change the allowance and planned expenses | no | yes | yes |
 | Change goal, accounts and balances | no | only if they may see savings | yes |
 | Invite and remove people | no | no | yes |
 

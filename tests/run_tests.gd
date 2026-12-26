@@ -17,6 +17,8 @@ func _initialize() -> void:
 	test_reality()
 	test_invite()
 	test_pairing()
+	test_year()
+	test_leave_alone()
 	remove_folder(folder)
 	print("%d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
@@ -411,3 +413,49 @@ func test_pairing() -> void:
 	check("another certificate or key gives another number", changed >= 299, changed)
 	check("the promise covers certificate, key and random part", PairMath.promise("a", key, master) != PairMath.promise("b", key, master)
 		and PairMath.promise("a", key, master) != PairMath.promise("a", own, master) and PairMath.promise("a", key, master) != PairMath.promise("a", key, own))
+
+
+func expense(fields: Dictionary) -> Dictionary:
+	var result := Schema.defaults("bill")
+	result.merge(fields, true)
+	return result
+
+
+func payment(id: String, date: String, cents: int, charge := "allowance", due := "", area := "other") -> Dictionary:
+	var result := Schema.defaults("purchase")
+	result.merge({"id": id, "date": date, "cents": cents, "charge": charge, "due": due, "area": area}, true)
+	return result
+
+
+func test_year() -> void:
+	var setups: Array[Dictionary] = [setup({"from": "2025-11-29"})]
+	var bills: Array[Dictionary] = [expense({"id": "tax", "cents": 400000, "unit": "years", "every": 1, "next": "2027-04-10", "area": "tax"}),
+		expense({"id": "car", "cents": 60000, "unit": "months", "every": 6, "next": "2027-02-01", "area": "insurance"}),
+		expense({"id": "trip", "cents": 250000, "unit": "once", "next": "2027-07-05", "area": "travel"})]
+	var entries: Array[Dictionary] = [payment("a", "2027-01-05", 5000), payment("b", "2027-01-20", 7000),
+		payment("c", "2027-02-03", 61200, "bill:car", "2027-02-01", "insurance"), payment("d", "2027-03-01", 90000, "bill:trip", "2027-07-05", "travel"),
+		payment("e", "2027-03-02", 16500, "bill:trip", "2027-07-05", "travel"), payment("f", "2027-03-10", 33000, "outside", "", "medical"), payment("g", "2026-12-30", 100)]
+	var view := Budget.year_view(setups, bills, entries, 2027, Dates.parse("2027-04-10"))
+	check("everyday money of the year", view.everyday[2] == 12000, view.everyday)
+	check("a year of $1,000 weeks", absf(view.everyday[0] - 100000.0 * 365 / 7) < 1.0 and absf(view.everyday[1] - 100000.0 * 100 / 7) < 1.0, view.everyday)
+	check("large payments are kept apart", view.outside[2] == 61200 + 106500 + 33000, view.outside)
+	check("planned for the year and up to today", view.outside[0] == 400000 + 120000 + 250000 and view.outside[1] == 400000 + 60000, view.outside)
+	check("every due date is listed once", view.due.map(func(row: Dictionary) -> String: return row.bill.id + " " + Dates.text(row.day)) == ["car 2027-02-01", "tax 2027-04-10", "trip 2027-07-05", "car 2027-08-01"])
+	check("several payments add up for one trip", view.due[2].spent == 106500 and not view.due[2].open and view.due[1].open and view.due[3].open)
+	check("areas compare plan and reality", view.areas.insurance == [120000, 61200] and view.areas.medical == [0, 33000] and view.areas.tax == [400000, 0], view.areas)
+	check("the chart ends at the same totals", absf(view.plan[-1] * 100.0 - view.everyday[0] - view.outside[0]) < 1.0 and absf(view.real[-1] * 100.0 - view.everyday[2] - view.outside[2]) < 0.01 and view.x.size() == 366 and view.real.size() == 101)
+	var before := Budget.year_view(setups, bills, entries, 2026, Dates.parse("2027-04-10"))
+	check("months before the first purchase are not planned", Dates.text(before.allowance_from) == "2026-12-26" and absf(before.everyday[0] - 100000.0 * 6 / 7) < 1.0, before.everyday)
+	var none: Array[Dictionary] = []
+	var empty := Budget.year_view(setups, none, none, 2027, Dates.parse("2027-04-10"))
+	check("an unused year is empty", empty.everyday == [0.0, 0.0, 0] and empty.due.is_empty() and empty.plan[-1] == 0.0)
+	check("a one-off is not a yearly cost", Budget.yearly_bill(bills[2]) == 0.0 and is_equal_approx(Budget.yearly_bill(bills[1]), 120000.0))
+
+
+func test_leave_alone() -> void:
+	var source := python_source("savings")
+	var original := source.duplicate(true)
+	var alone := PlanInput.build(Forecast.leave_alone(source), Dates.parse("2025-12-01"), START_BALANCES)
+	var covered := PlanInput.build(python_source("covered"), Dates.parse("2025-12-01"), START_BALANCES)
+	check("leaving savings alone equals covered expenses", alone.need == covered.need and alone.inflow == covered.inflow and alone.need[200] == 0.0)
+	check("and does not change the plan", source == original)

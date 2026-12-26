@@ -1,6 +1,6 @@
 # FI Goal: design
 
-Status: revision 14, 2026-12-24. The user guide is in [docs/manual](docs/manual/README.md). The app is built and runs on Windows; section 15 lists what is left.
+Status: revision 15, 2026-12-25. The user guide is in [docs/manual](docs/manual/README.md). **Section 16 describes the latest changes and overrides earlier sections where they differ.**
 Engine: Godot 4.8 stable, standard build (GDScript, no .NET).
 Reference model: `../fi_goal.py`. Reference burndown: `../burndown_chart.py`.
 
@@ -803,3 +803,26 @@ Designed but not built yet:
 - PIN on the savings screens
 - History of how the goal date moved at each checkpoint
 - Charging a purchase to a running trip automatically (it can be chosen on the Allowance tab)
+
+## 16. Revision 15: spending, and a purchase planner only for looking
+
+| # | Decision | Source | Reason |
+|---|---|---|---|
+| D34 | The purchase planner only shows consequences; ideas can be saved, but nothing can be committed | You | It is there to make you think twice, not for accounting |
+| D35 | Bills and trips are one list of planned expenses on the Plan tab | You | Both are irregular spending that can be planned |
+| D36 | Real large payments are logged on their own Spending tab, apart from the allowance | You | They would ruin the week, but belong to the yearly spending |
+| D37 | Only logged money counts as real; nothing is estimated for forgotten entries | You | The allowance is shared by several people |
+| D38 | "Leave savings alone" is one checkbox on the forecast, not a second set of curves | You | Two sets at once are too much |
+| D39 | Help texts appear on computers when the mouse rests on something | You | They can be switched off per device |
+
+**Records.** A planned expense keeps the kind `bill`, now with the unit `once` and a category (`area`). A purchase has `charge`: `allowance`, `outside`, or `bill:<id>` with the due date it belongs to (`due`). A planned expense is paid when payments with its due date exist, so the plan itself never has to be moved. Trips of older books are converted when the book is opened; the master does it for a family.
+
+**Year view** (`Budget.year_view`). Planned: the allowance plus every due date in the year. Real: logged everyday purchases plus logged payments. The current year is compared up to today. Everyday money is planned only from the period of the first logged purchase.
+
+**Leave savings alone.** Works like the break setting "covered some other way", but only on copies of the plan, for this device, and for the forecast, the original plan and the purchase planner alike.
+
+**Help texts** are all in `ui/parts/help.gd`.
+
+**Sync.** Protocol version 4. Older apps are asked to update, because they do not know the new fields.
+
+Checks: 88 for calculation and storage, 70 that operate the real window, 37 for sync.

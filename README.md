@@ -29,8 +29,23 @@ One line shows how your week is going. Green? Enjoy your dinner out. Orange? Slo
 </p>
 
 - 🛒 **Your rhythm:** weekly, every two weeks, monthly, or any number of days
-- 🧾 **No nasty surprises:** see upcoming bills, and what to set aside for them each week
-- ✈️ **Trips get their own budget,** so a vacation never wrecks your week
+- 👨‍👩‍👧 **Everyone in one place:** see who bought what
+- ✨ **A fresh start every week:** no old debts, no bad conscience
+
+---
+
+## 🧾 What does a year of your life cost?
+
+Most people guess. You will know.
+
+Insurance, taxes, vacations, the broken roof: log the big ones next to your everyday money, and see **the plan and the truth side by side**.
+
+<p align="center">
+  <img src="docs/manual/images/spending.png" alt="What the year was planned to cost and really costs" width="85%">
+</p>
+
+- 📅 **No nasty surprises:** see what is coming, and what to set aside for it each week
+- ✈️ **Vacations with a limit:** flights, hotel, dinners, all counted against one budget
 
 ---
 
@@ -60,7 +75,7 @@ See the true cost **before** you sign. Then slide the price down and watch the m
   <img src="docs/manual/images/purchase.png" alt="What a car really costs" width="85%">
 </p>
 
-Still want it? Hold the button for three seconds. Or press our favorite one: **Sleep on it.**
+Still want it? Press our favorite button first: **Sleep on it.**
 
 ---
 
@@ -100,10 +115,11 @@ Prefer to go solo? The app is just as good for one.
 
 | You want to | FI Goal helps you |
 |---|---|
-| Stop wondering where the money went | See every week in one line |
+| Stop wondering where the money went | See every week in one line, and every year in one number |
 | Budget as a couple or family | Share one book across all your devices |
 | Save for a house, a car or a break | Compare the future with and without it |
 | Retire early, or just on time | Find the date, and what would move it |
+| See what your savings could become | Switch off withdrawals and watch them grow |
 | Survive a layoff | See how long your savings would last |
 
 ---

@@ -8,6 +8,10 @@ Press the entry on the Allowance tab, then **Delete** and **Really?**. This work
 
 The large red number may differ from the entry: it shows how far you are over the allowance. A purchase of $50,000 in a week with $1,000 shows $49,000.
 
+### Insurance or a trip ruined my week
+
+It was logged as an everyday purchase. Press it, set **Counts as** to **A large payment outside the allowance**, and save.
+
 ### Something was deleted by mistake
 
 Open **Family**, find it under **Latest changes**, and press it to take the deletion back. The list shows the last 12 changes.
@@ -18,7 +22,7 @@ They have not synced yet. Press **Sync** on the master and on both devices.
 
 ### Did a purchase change my savings?
 
-No. Purchases on the Allowance tab never change balances or the forecast.
+No. Purchases and payments never change balances or the forecast. You report the balances yourself.
 
 ## Family
 
@@ -51,7 +55,7 @@ You do not have the right to see savings. An owner can change that.
 
 ### Why does it show another amount next to my yearly expenses?
 
-It is what the app already knows in detail: the allowance for a whole year, bills, and trips marked **Every year**. A weekly allowance of $1,000 makes about $52,179 a year. The forecast uses the total you entered. See [Savings](savings.md#yearly-expenses).
+It is what the app already knows in detail: the allowance for a whole year, and the planned expenses that come back. A weekly allowance of $1,000 makes about $52,179 a year. The forecast uses the total you entered. See [Savings](savings.md#yearly-expenses).
 
 ### Are my yearly expenses taken out of my savings?
 
@@ -85,6 +89,7 @@ Move the app, with its `data` folder, to a place where you may save files, for e
 |---|---|
 | Allowance | The money for everyday spending in one period |
 | Pace | Spending evenly until the last day |
+| Planned expense | Something outside the allowance that you expect to pay, such as insurance or a trip |
 | Saving destination | An account or other place where you save |
 | Book | One complete set of data. You can have a private one and a family one |
 | Master | The computer that the other devices of a family sync with |

@@ -13,7 +13,7 @@ signal pairing_changed
 const PORT := 48911
 const FIND_PORT := 48912
 const COMMON_NAME := "fi-goal"
-const VERSION := 3
+const VERSION := 4
 const PAGE_BYTES := 150000
 const BUFFER := 4 * 1024 * 1024
 const INVITE_HOURS := 24
@@ -574,7 +574,9 @@ func _announce() -> void:
 	for guest: int in _guests:
 		_send(guest, {"t": "here", "names": present, "others": present.filter(func(name: String) -> bool: return name != labels[guest])})
 	var others := present.slice(1)
-	App.prefs["synced"] = int(Time.get_unix_time_from_system()) if not others.is_empty() else App.prefs.get("synced", 0)
+	if not others.is_empty():
+		App.prefs["synced"] = int(Time.get_unix_time_from_system())
+		App.save_prefs()
 	_say("Up to date with " + " and ".join(others) if not others.is_empty() else "Waiting for others")
 
 

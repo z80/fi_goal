@@ -32,13 +32,23 @@ static func _run(input: Dictionary, paths: int) -> Simulator:
 	return result
 
 
+## "Leave savings alone": living expenses are never taken out, as if somebody else paid them.
+static func leave_alone(source: Dictionary) -> Dictionary:
+	var copy := source.duplicate()
+	var breaks: Dictionary = source.breaks[0].duplicate(true)
+	breaks.mode = "covered"
+	copy.breaks = [breaks]
+	return copy
+
+
 static func today_input(request: Dictionary, items: Array) -> Dictionary:
 	var last: Dictionary = request.points[-1]
 	var options := {}
 	if request.get("pace", "planned") != "planned":
 		options = Reality.pace_options(request.books, request.source, request.pace == "repeat")
 	options["items"] = items
-	return PlanInput.build(request.source, last.day, last.balances, options)
+	var source: Dictionary = leave_alone(request.source) if request.get("alone", false) else request.source
+	return PlanInput.build(source, last.day, last.balances, options)
 
 
 static func compute(request: Dictionary) -> Dictionary:
@@ -76,6 +86,8 @@ static func _date_at(input: Dictionary, month: int) -> int:
 
 static func _add_plan(result: Dictionary, request: Dictionary, chosen: Array, paths: int) -> void:
 	var source := PlanInput.thaw(request.plan)
+	if request.get("alone", false):
+		source = leave_alone(source)
 	var start := Dates.parse(request.plan.start)
 	var input := PlanInput.build(source, start, request.plan.balances)
 	var run := _run(input, paths)

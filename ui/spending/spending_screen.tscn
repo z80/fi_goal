@@ -1,0 +1,73 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/spending/spending_screen.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/chart/chart_view.tscn" id="2"]
+
+[node name="SpendingScreen" type="BoxContainer"]
+script = ExtResource("1")
+
+[node name="Left" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Bar" type="HBoxContainer" parent="Left"]
+
+[node name="Back" type="Button" parent="Left/Bar"]
+unique_name_in_owner = true
+text = "<"
+custom_minimum_size = Vector2(44, 40)
+
+[node name="Year" type="Label" parent="Left/Bar"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+horizontal_alignment = 1
+
+[node name="Next" type="Button" parent="Left/Bar"]
+unique_name_in_owner = true
+text = ">"
+custom_minimum_size = Vector2(44, 40)
+
+[node name="Head" type="PanelContainer" parent="Left"]
+
+[node name="Column" type="VBoxContainer" parent="Left/Head"]
+theme_override_constants/separation = 2
+
+[node name="Line" type="HBoxContainer" parent="Left/Head/Column"]
+
+[node name="Amount" type="Label" parent="Left/Head/Column/Line"]
+unique_name_in_owner = true
+
+[node name="Logged" type="Label" parent="Left/Head/Column/Line"]
+unique_name_in_owner = true
+size_flags_vertical = 8
+text = "logged so far"
+
+[node name="Hint" type="Label" parent="Left/Head/Column"]
+unique_name_in_owner = true
+autowrap_mode = 3
+
+[node name="Chart" parent="Left" instance=ExtResource("2")]
+unique_name_in_owner = true
+
+[node name="Table" type="VBoxContainer" parent="Left"]
+unique_name_in_owner = true
+theme_override_constants/separation = 2
+
+[node name="Side" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+size_flags_vertical = 3
+
+[node name="Log" type="Button" parent="Side"]
+unique_name_in_owner = true
+text = "Log a payment"
+custom_minimum_size = Vector2(0, 48)
+
+[node name="Scroll" type="ScrollContainer" parent="Side"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Lists" type="VBoxContainer" parent="Side/Scroll"]
+unique_name_in_owner = true
+size_flags_horizontal = 3

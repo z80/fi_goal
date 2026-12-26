@@ -26,29 +26,31 @@ func refresh() -> void:
 	if App.book.sees_savings():
 		_destinations(%Second)
 		_expenses(%Second)
-	_bills(%Second)
-	_trips(%Second)
+	_planned(%Second)
 	if App.book.sees_savings():
 		_plans(%First)
 		_assumptions(%Second)
 
 
-func _card(parent: Control, heading: String, hint := "") -> VBoxContainer:
+func _card(parent: Control, heading: String, help: String, hint := "") -> VBoxContainer:
 	var panel := PanelContainer.new()
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
 	panel.add_child(column)
-	column.add_child(Ui.label(heading, 17))
+	column.add_child(Help.on(Ui.label(heading, 17), help))
 	if hint != "":
 		column.add_child(Ui.label(hint, 13, Palette.faint, true))
 	parent.add_child(panel)
 	return column
 
 
-func _buttons(column: VBoxContainer, entries: Array) -> void:
+func _buttons(column: VBoxContainer, entries: Array, helps := []) -> void:
 	var line := HFlowContainer.new()
-	for entry: Array in entries:
-		line.add_child(Ui.button(entry[0], entry[1], 36.0))
+	for index in entries.size():
+		var button := Ui.button(entries[index][0], entries[index][1], 36.0)
+		if index < helps.size() and helps[index] != "":
+			Help.on(button, helps[index])
+		line.add_child(button)
 	column.add_child(line)
 
 
@@ -90,7 +92,7 @@ func _ledger() -> Dictionary:
 ## One block per destination with its two actions, and the latest entries below.
 func _checkpoints(parent: Control) -> void:
 	var books := _ledger()
-	var column := _card(parent, "Real balances", "Log money when you add it, and report a balance whenever you look it up. Both work on their own.")
+	var column := _card(parent, "Real balances", "plan:balances", "Log money when you add it, and report a balance whenever you look it up. Both work on their own.")
 	var today := Dates.today()
 	var sum := 0
 	for destination in App.book.list("destination", "order"):
@@ -262,7 +264,7 @@ func _report_changes(checkpoint: Dictionary, id: String, date: String, cents: in
 func _goal(parent: Control) -> void:
 	var goal := App.book.fetch("goal")
 	var amount := PlanInput.goal_amount(goal)
-	var column := _card(parent, "Goal")
+	var column := _card(parent, "Goal", "plan:goal")
 	var prices := " in %s money" % _date_or(goal.prices_of, "today's")
 	column.add_child(Ui.row("Amount", Money.full_dollars(amount) + prices))
 	column.add_child(Ui.row("Supports", "%s a year at %s" % [Money.full_dollars(amount * goal.rate), Ui.percent(goal.rate, 2)]))
@@ -296,7 +298,7 @@ func _edit_goal() -> void:
 # ---------------------------------------------------------------- jobs
 
 func _jobs(parent: Control) -> void:
-	var column := _card(parent, "Work", "Time without a job is a break. Dates can also be dragged on the forecast." if App.book.sees_savings() else "")
+	var column := _card(parent, "Work", "plan:work", "Time without a job is a break. Dates can also be dragged on the forecast." if App.book.sees_savings() else "")
 	var people := {}
 	for person in App.book.list("person"):
 		people[person.id] = person.name
@@ -376,14 +378,14 @@ func _edit_breaks() -> void:
 # ---------------------------------------------------------------- destinations
 
 func _destinations(parent: Control) -> void:
-	var column := _card(parent, "Saving destinations", "Spent in this order.")
+	var column := _card(parent, "Saving destinations", "plan:destinations", "Spent in this order.")
 	for destination in App.book.list("destination", "order"):
 		var note := "%s a year, varies %s" % [Ui.percent(destination.mean), Ui.percent(destination.volatility)]
 		var open := "open" if destination.open == "always" else ("from " + _date_or(destination.open_date, "?") if destination.open == "date" else "at age %s" % String.num(destination.open_age, 1))
 		column.add_child(Ui.entry(destination.name, open, "" if App.phone else note, func() -> void: _edit_destination(destination), Color(destination.color)))
 	if App.book.may_write("destination", ""):
 		_buttons(column, [["Add destination", func() -> void: _edit_destination(_fresh("destination", {"order": App.book.list("destination").size() + 1}))],
-			["Allocation", func() -> void: AllocationEditor.open()]])
+			["Allocation", func() -> void: AllocationEditor.open()]], ["", "plan:allocation"])
 
 
 func _edit_destination(destination: Dictionary) -> void:
@@ -406,75 +408,55 @@ func _edit_destination(destination: Dictionary) -> void:
 		_saver("destination", destination.id), _remover("destination", destination.id))
 
 
-# ---------------------------------------------------------------- expenses, bills, trips
+# ---------------------------------------------------------------- yearly and planned expenses
 
 func _expenses(parent: Control) -> void:
 	var expenses := App.book.fetch("expenses")
 	var itemized := Budget.yearly_total(App.book.list("allowance", "from"), App.book.list("bill"), App.book.list("trip"))
-	var column := _card(parent, "Yearly expenses")
+	var column := _card(parent, "Yearly expenses", "plan:expenses")
 	column.add_child(Ui.row("Used in the forecast", Money.full(expenses.cents) if expenses.mode == "total" else Money.full_dollars(itemized / 100.0)))
-	column.add_child(Ui.row("Allowance, bills and yearly trips", Money.full_dollars(itemized / 100.0)))
+	column.add_child(Help.on(Ui.row("Allowance and planned expenses", Money.full_dollars(itemized / 100.0)), "plan:itemized"))
 	if expenses.mode == "total" and expenses.cents > itemized:
 		column.add_child(Ui.row("Not itemized yet", Money.full_dollars((expenses.cents - itemized) / 100.0)))
 	if App.book.may_write("expenses", "expenses"):
 		_buttons(column, [["Edit", func() -> void:
 			var total := func(v: Dictionary) -> bool: return v.mode == "total"
 			Form.open("Yearly expenses", expenses, [
-				{"field": "mode", "label": "The forecast uses", "type": "choice", "options": [["total", "One yearly total"], ["itemized", "Allowance, bills and trips"]]},
+				{"field": "mode", "label": "The forecast uses", "type": "choice", "options": [["total", "One yearly total"], ["itemized", "Allowance and planned expenses"]]},
 				{"field": "cents", "label": "Yearly total", "type": "money", "when": total},
 				{"field": "prices_of", "label": "In prices of", "type": "date", "when": total}], _saver("expenses", "expenses"))]])
 
 
-func _bills(parent: Control) -> void:
-	var column := _card(parent, "Bills", "" if not App.book.list("bill").is_empty() else "Car registration, insurance and other regular bills. They stay out of the allowance.")
-	for bill in App.book.list("bill", "next"):
-		column.add_child(Ui.entry(bill.name, Money.full(bill.cents), "next " + bill.next, func() -> void: _edit_bill(bill)))
+## Insurance, taxes, trips: everything outside the allowance that can be expected. Payments are logged on the Spending tab.
+func _planned(parent: Control) -> void:
+	var bills := App.book.list("bill", "next")
+	var column := _card(parent, "Planned expenses", "plan:planned", "" if not bills.is_empty() else "Insurance, property tax, trips and other large payments. They stay out of the allowance.")
+	for bill in bills:
+		var often: String = "once" if bill.unit == "once" else ("every %d %s" % [bill.every, bill.unit] if bill.every != 1 else {"weeks": "weekly", "months": "monthly", "years": "yearly"}[bill.unit])
+		column.add_child(Ui.entry(bill.name, Money.full(bill.cents), "%s, %s" % [often, bill.next] if not App.phone else often, func() -> void: _edit_planned(bill)))
 	if App.book.may_write("bill", ""):
-		_buttons(column, [["Add bill", func() -> void: _edit_bill(_fresh("bill", {"next": Dates.text(Dates.today())}))]])
+		_buttons(column, [["Add planned expense", func() -> void: _edit_planned(_fresh("bill", {"next": Dates.text(Dates.today()), "unit": "years", "every": 1}))]])
 
 
-func _edit_bill(bill: Dictionary) -> void:
+func _edit_planned(bill: Dictionary) -> void:
 	if not App.book.may_write("bill", bill.id):
 		return
-	Form.open("Bill", bill, [
+	var repeats := func(v: Dictionary) -> bool: return v.unit != "once"
+	Form.open("Planned expense", bill, [
 		{"field": "name", "label": "Name", "type": "text", "required": true},
 		{"field": "cents", "label": "Amount each time", "type": "money"},
-		{"field": "every", "label": "Every", "type": "int"},
-		{"field": "unit", "label": "Unit", "type": "choice", "options": [["weeks", "weeks"], ["months", "months"], ["years", "years"]]},
-		{"field": "next", "label": "Next due", "type": "date"},
-		{"field": "until", "label": "Last date (optional)", "type": "date", "optional": true},
+		{"field": "area", "label": "Category", "type": "choice", "options": [["insurance", "Insurance"], ["tax", "Taxes"], ["home", "Home"], ["car", "Car"], ["medical", "Medical"], ["travel", "Travel"], ["other", "Other"]]},
+		{"field": "unit", "label": "How often", "type": "choice", "options": [["once", "once"], ["weeks", "every so many weeks"], ["months", "every so many months"], ["years", "every so many years"]]},
+		{"field": "every", "label": "Number of weeks, months or years between payments", "type": "int", "when": repeats},
+		{"field": "next", "label": "First date", "type": "date"},
+		{"field": "until", "label": "Last date (optional)", "type": "date", "optional": true, "when": repeats},
 		{"field": "pause", "label": "Not needed while nobody works", "type": "bool"}], _saver("bill", bill.id), _remover("bill", bill.id))
-
-
-func _trips(parent: Control) -> void:
-	var column := _card(parent, "Trips", "" if not App.book.list("trip").is_empty() else "Each trip gets its own budget and burndown.")
-	for trip in App.book.list("trip", "from"):
-		column.add_child(Ui.entry(trip.name, Money.full(trip.cents), trip.from + (" yearly" if trip.yearly else ""), func() -> void: _edit_trip(trip)))
-	if App.book.may_write("trip", ""):
-		_buttons(column, [["Add trip", func() -> void:
-			_edit_trip(_fresh("trip", {"from": Dates.text(Dates.today()), "to": Dates.text(Dates.today() + 7)}))]])
-
-
-func _edit_trip(trip: Dictionary) -> void:
-	if not App.book.may_write("trip", trip.id):
-		return
-	Form.open("Trip", trip, [
-		{"field": "name", "label": "Name", "type": "text", "required": true},
-		{"field": "cents", "label": "Budget", "type": "money"},
-		{"field": "from", "label": "First day", "type": "date"},
-		{"field": "to", "label": "Last day", "type": "date"},
-		{"field": "yearly", "label": "Every year", "type": "bool"},
-		{"field": "pause", "label": "Not taken while nobody works", "type": "bool"}],
-		func(fields: Dictionary) -> String:
-			if fields.to < fields.from:
-				return "The trip ends before it starts."
-			return App.book.put("trip", trip.id, fields), _remover("trip", trip.id))
 
 
 # ---------------------------------------------------------------- saved plans and assumptions
 
 func _plans(parent: Control) -> void:
-	var column := _card(parent, "Original plan", "A frozen copy to compare yourself with. Later changes affect only the forecast.")
+	var column := _card(parent, "Original plan", "plan:original", "A frozen copy to compare yourself with. Later changes affect only the forecast.")
 	var plans := App.book.list("saved_plan", "date")
 	for index in range(plans.size() - 1, -1, -1):
 		var plan := plans[index]
@@ -495,7 +477,7 @@ func _save_plan() -> void:
 
 func _assumptions(parent: Control) -> void:
 	var settings := App.book.fetch("settings")
-	var column := _card(parent, "Assumptions")
+	var column := _card(parent, "Assumptions", "plan:assumptions")
 	column.add_child(Ui.row("Inflation", Ui.percent(settings.inflation)))
 	column.add_child(Ui.row("Years shown", str(settings.years)))
 	if App.book.may_write("settings", "settings"):

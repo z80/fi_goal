@@ -24,12 +24,12 @@ func refresh() -> void:
 	_look(%Second)
 
 
-func _card(parent: Control, heading: String, hint := "") -> VBoxContainer:
+func _card(parent: Control, heading: String, help: String, hint := "") -> VBoxContainer:
 	var panel := PanelContainer.new()
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 6)
 	panel.add_child(column)
-	column.add_child(Ui.label(heading, 17))
+	column.add_child(Help.on(Ui.label(heading, 17), help))
 	if hint != "":
 		column.add_child(Ui.label(hint, 13, Palette.faint, true))
 	parent.add_child(panel)
@@ -48,16 +48,16 @@ func _buttons(column: VBoxContainer, entries: Array) -> void:
 func _sharing(parent: Control) -> void:
 	var mode: String = App.book.meta.mode
 	if mode == "private":
-		var column := _card(parent, "Only on this device", "Share this book to budget together. This app then becomes the master that the others sync with on your home Wi-Fi.")
+		var column := _card(parent, "Only on this device", "family:sharing", "Share this book to budget together. This app then becomes the master that the others sync with on your home Wi-Fi.")
 		_buttons(column, [["Share this book", _share], ["Join a family", func() -> void: PairDialog.open()]])
 		return
 	var name: String = App.book.fetch("settings").name
 	if mode == "master":
-		var column := _card(parent, "%s: this app is the master" % name, "Press Sync here and on the other devices. They exchange changes while the buttons are down.")
+		var column := _card(parent, "%s: this app is the master" % name, "family:sharing", "Press Sync here and on the other devices. They exchange changes while the buttons are down.")
 		column.add_child(Ui.row("Address of this device", ", ".join(Sync.addresses()) if not Sync.addresses().is_empty() else "no network"))
 		_sync_lines(column)
 		return
-	var column := _card(parent, "%s: joined" % name, "Press Sync here and on the master while both are on the home Wi-Fi.")
+	var column := _card(parent, "%s: joined" % name, "family:sharing", "Press Sync here and on the master while both are on the home Wi-Fi.")
 	column.add_child(Ui.row("Changes waiting to be sent", str(App.book.unsynced().size())))
 	_sync_lines(column)
 	var entries := [["Master's address", _address], ["Join again", func() -> void: PairDialog.open()]]
@@ -124,7 +124,7 @@ func _take_over() -> void:
 # ---------------------------------------------------------------- members
 
 func _members(parent: Control) -> void:
-	var column := _card(parent, "People")
+	var column := _card(parent, "People", "family:people")
 	var owner: bool = App.book.me().role == "owner"
 	var seen := App.sync.last_seen() if App.book.meta.mode == "master" else {}
 	for member in App.book.list("member", "name"):
@@ -197,7 +197,7 @@ func _show_invite(member_id: String) -> void:
 # ---------------------------------------------------------------- books
 
 func _books(parent: Control) -> void:
-	var column := _card(parent, "Books")
+	var column := _card(parent, "Books", "family:books")
 	var entries := []
 	for id: String in App.prefs.books:
 		var name := id
@@ -238,12 +238,12 @@ func _import() -> void:
 
 # ---------------------------------------------------------------- history
 
-const KIND_NAMES := {"settings": "assumptions", "allowance": "allowance", "purchase": "purchase", "bill": "bill", "trip": "trip", "goal": "goal", "expenses": "yearly expenses",
+const KIND_NAMES := {"settings": "assumptions", "allowance": "allowance", "purchase": "purchase", "bill": "planned expense", "trip": "trip", "goal": "goal", "expenses": "yearly expenses",
 	"person": "person", "job": "job", "breaks": "breaks", "destination": "destination", "checkpoint": "balance", "deposit": "money added", "item": "planned purchase", "saved_plan": "saved plan", "member": "member"}
 
 
 func _history(parent: Control) -> void:
-	var column := _card(parent, "Latest changes")
+	var column := _card(parent, "Latest changes", "family:history")
 	var latest := App.book.operations.filter(func(operation: Dictionary) -> bool: return operation.has("f"))
 	latest.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.t > b.t)
 	for operation: Dictionary in latest.slice(0, 12):
@@ -270,7 +270,7 @@ func _restore(operation: Dictionary) -> void:
 # ---------------------------------------------------------------- look
 
 func _look(parent: Control) -> void:
-	var column := _card(parent, "This device")
+	var column := _card(parent, "This device", "family:device")
 	column.add_child(Ui.label("Theme", 13, Palette.faint))
 	column.add_child(Ui.options([["system", "Like the system"], ["dark", "Dark"], ["light", "Light"]], App.prefs.theme, func(value: String) -> void:
 		App.prefs.theme = value
@@ -280,3 +280,8 @@ func _look(parent: Control) -> void:
 	column.add_child(Ui.options([[0, "Automatic"], [1000, "1,000"], [2000, "2,000"], [5000, "5,000"], [10000, "10,000"]], int(App.prefs.paths), func(value: int) -> void:
 		App.prefs.paths = value
 		App.save_prefs()))
+	if not App.phone:
+		column.add_child(Ui.check("Explain things when the mouse rests on them", App.prefs.tips, func(on: bool) -> void:
+			App.prefs.tips = on
+			App.save_prefs()
+			get_tree().reload_current_scene.call_deferred()))

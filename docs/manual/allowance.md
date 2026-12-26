@@ -45,38 +45,11 @@ You can always change your own purchases. Other people's purchases can be change
 
 To look at earlier periods, press **<**.
 
-## Bills
+## Large payments
 
-Car insurance, registration and similar bills are not part of the allowance. Otherwise one bill would ruin the whole week.
+Insurance, taxes, trips and repairs do not belong here. One of them would ruin the whole week. Log them on the [Spending](spending.md) tab.
 
-**Add a bill** (editors and owners):
-
-1. Open **Plan** and find **Bills**.
-2. Press **Add bill**.
-3. Enter the name, the amount and how often it comes. For a bill twice a year, enter every `6` months.
-4. Enter the date it is next due and press **Save**.
-
-Upcoming bills are listed under the purchases on the Allowance tab, with the amount to set aside each week for all of them.
-
-When you have paid one, press **Paid** next to it. The app records the payment and moves the bill to its next date.
-
-## Trips
-
-A trip has its own budget and its own chart.
-
-![The burndown of a trip](images/trip.png)
-
-**Add a trip** (editors and owners): open **Plan**, find **Trips**, press **Add trip**, and enter the budget and the first and last day.
-
-**Log purchases for a trip:**
-
-1. On the Allowance tab, choose the trip in the menu at the top. The menu appears once there is a trip.
-2. Log as usual. The money counts against the trip, not the week.
-3. Choose **Allowance** in the menu to go back.
-
-If you logged something in the wrong place, press it and change **Counts against**.
-
-Things you bought before the trip, such as flights, are shown at the start of the chart.
+If a large payment was logged here by mistake, press it, set **Counts as** to **A large payment outside the allowance**, and press **Save**. It moves to the Spending tab, and the week is as it was.
 
 ## Change the allowance
 

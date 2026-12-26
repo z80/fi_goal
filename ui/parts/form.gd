@@ -43,6 +43,10 @@ func _build(title: String, values: Dictionary, fields: Array, save: Callable, re
 		var row := VBoxContainer.new()
 		row.add_theme_constant_override("separation", 3)
 		_editors.append(_make(field, row))
+		if Help.FIELDS.has(field.label):
+			for node in row.get_children():
+				if node is Label or node is CheckBox:
+					Help.set_text(node, Help.FIELDS[field.label])
 		%Fields.add_child(row)
 		_rows.append(row)
 	_update_visibility()

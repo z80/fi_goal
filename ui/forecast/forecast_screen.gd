@@ -29,7 +29,10 @@ func _ready() -> void:
 		var button := Ui.button(entry[0], func() -> void: _show_range(entry[1]), 34.0)
 		if App.phone:
 			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		%Ranges.add_child(button)
+		%Ranges.add_child(Help.on(button, "forecast:ranges"))
+	for part: Array in [[1, "goal"], [2, "gap"], [3, "out"]]:
+		for label in ["Name", "Value", "Note"]:
+			Help.on(get_node("%%%s%d" % [label, part[0]]), "forecast:" + part[1])
 	App.book_changed.connect(func(kinds: Array) -> void:
 		if kinds.any(func(kind: String) -> bool: return kind != "purchase"):
 			_build_options()
@@ -50,12 +53,25 @@ func _layer_color(id: String) -> Color:
 	return {"plan": Palette.plan, "real": Palette.ink, "today": Palette.forecast, "goal": Palette.good}[id.trim_suffix("_range")]
 
 
+## Expenses during breaks are taken from savings, or not; a quick look without touching the plan.
+func _alone_box() -> CheckBox:
+	var fixed: bool = App.book.fetch("breaks").mode == "covered"
+	var box := Ui.check("Leave savings alone", App.prefs.alone or fixed, func(on: bool) -> void:
+		App.prefs.alone = on
+		App.save_prefs()
+		request())
+	box.disabled = fixed
+	Help.on(box, "forecast:alone_fixed" if fixed else "forecast:alone")
+	return box
+
+
 func _build_options() -> void:
 	Ui.clear(%Options)
 	Ui.clear(%Chips)
 	var counted: Array[Control] = []
 	for destination in App.book.list("destination", "order"):
 		var box: CheckBox = Ui.check(destination.name, not destination.id in App.prefs.excluded, func(_on: bool) -> void: pass)
+		Help.on(box, "forecast:count")
 		box.toggled.connect(func(on: bool) -> void:
 			if App.set_chosen(destination.id, on):
 				request()
@@ -64,38 +80,36 @@ func _build_options() -> void:
 		counted.append(box)
 	var others: Array[Control] = [Ui.label("Curves", 13, Palette.faint)]
 	for layer: Array in LAYERS:
-		others.append(Ui.check(layer[1], App.prefs.layers[layer[0]], func(on: bool) -> void:
+		others.append(Help.on(Ui.check(layer[1], App.prefs.layers[layer[0]], func(on: bool) -> void:
 			App.prefs.layers[layer[0]] = on
 			App.save_prefs()
-			_fill_chart(), _layer_color(layer[0])))
-	others.append(Ui.check("Log scale", App.prefs.log, func(on: bool) -> void:
+			_fill_chart(), _layer_color(layer[0])), "forecast:goal_line" if layer[0] == "goal" else "forecast:" + layer[0]))
+	others.append(Help.on(Ui.check("Log scale", App.prefs.log, func(on: bool) -> void:
 		App.prefs.log = on
 		App.save_prefs()
-		%Chart.set_log(on)))
-	others.append(Ui.check("Median instead of geometric mean", App.prefs.median, func(on: bool) -> void:
+		%Chart.set_log(on)), "forecast:log"))
+	others.append(Help.on(Ui.check("Median instead of geometric mean", App.prefs.median, func(on: bool) -> void:
 		App.prefs.median = on
 		App.save_prefs()
-		_fill_chart()))
-	others.append(Ui.label("Forecast assumes", 13, Palette.faint))
+		_fill_chart()), "forecast:median"))
+	others.append(Help.on(Ui.label("Forecast assumes", 13, Palette.faint), "forecast:pace"))
 	others.append(Ui.options([["planned", "As planned"], ["pace", "My real pace"], ["repeat", "The past repeats"]], App.prefs.pace, func(value: String) -> void:
 		App.prefs.pace = value
 		App.save_prefs()
 		request()))
-	if not _planned_items().is_empty():
-		others.append(Ui.check("Include planned purchases", App.prefs.include_planned, func(on: bool) -> void:
-			App.prefs.include_planned = on
-			App.save_prefs()
-			request()))
 	if not App.phone:
 		%Options.add_child(Ui.label("Count in the total", 13, Palette.faint))
 		for node in counted:
 			%Options.add_child(node)
+		%Options.add_child(HSeparator.new())
+		%Options.add_child(_alone_box())
 		%Options.add_child(HSeparator.new())
 		for node in others:
 			%Options.add_child(node)
 		return
 	for node in counted:
 		%Chips.add_child(node)
+	%Chips.add_child(_alone_box())
 	%Chips.add_child(Ui.button("Curves", func() -> void: _open_curves()))
 	for node in others:
 		node.queue_free()
@@ -104,28 +118,23 @@ func _build_options() -> void:
 ## On a phone the switches open in a dialog.
 func _open_curves() -> void:
 	var fields := []
-	var values := {"log": App.prefs.log, "median": App.prefs.median, "pace": App.prefs.pace, "include_planned": App.prefs.include_planned}
+	var values := {"log": App.prefs.log, "median": App.prefs.median, "pace": App.prefs.pace}
 	for layer: Array in LAYERS:
 		values[layer[0]] = App.prefs.layers[layer[0]]
 		fields.append({"field": layer[0], "label": layer[1].strip_edges() if not layer[0].ends_with("_range") else ("Plan range" if layer[0] == "plan_range" else "Forecast range"), "type": "bool"})
 	fields.append_array([
 		{"field": "log", "label": "Log scale", "type": "bool"},
 		{"field": "median", "label": "Median instead of geometric mean", "type": "bool"},
-		{"field": "include_planned", "label": "Include planned purchases", "type": "bool"},
 		{"field": "pace", "label": "Forecast assumes", "type": "choice", "options": [["planned", "As planned"], ["pace", "My real pace"], ["repeat", "The past repeats"]]}])
 	Form.open("Curves", values, fields, func(chosen: Dictionary) -> String:
 		for layer: Array in LAYERS:
 			App.prefs.layers[layer[0]] = chosen[layer[0]]
-		for key in ["log", "median", "pace", "include_planned"]:
+		for key in ["log", "median", "pace"]:
 			App.prefs[key] = chosen[key]
 		App.save_prefs()
 		%Chart.y_log = App.prefs.log
 		request()
 		return "")
-
-
-func _planned_items() -> Array:
-	return App.book.list("item").filter(func(item: Dictionary) -> bool: return item.status != "idea")
 
 
 # ---------------------------------------------------------------- calculation
@@ -137,7 +146,7 @@ func request(change := Callable(), preview := false) -> void:
 		change.call(wanted.source)
 	wanted["chosen"] = App.chosen()
 	wanted["pace"] = App.prefs.pace
-	wanted["items"] = _planned_items() if App.prefs.include_planned else []
+	wanted["alone"] = App.prefs.alone
 	wanted["paths"] = mini(Forecast.PREVIEW_PATHS, App.path_count()) if preview else App.path_count()
 	if not result.ready and wanted.paths > Forecast.PREVIEW_PATHS:
 		var quick := wanted.duplicate()
@@ -181,6 +190,10 @@ func _fill_cards() -> void:
 	%Name3.text = "Runs out before locked accounts open" if result.first_open < PlanInput.NEVER else "Money runs out"
 	%Value3.text = _share(result.runs_out)
 	%Note3.text = "all accounts, living off savings"
+	if App.prefs.alone or App.book.fetch("breaks").mode == "covered":
+		%Name3.text = "Savings are left alone"
+		%Value3.text = "Nothing taken out"
+		%Note3.text = "living expenses are paid some other way"
 
 
 func _last_day() -> int:

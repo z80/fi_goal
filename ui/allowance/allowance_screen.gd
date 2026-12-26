@@ -1,9 +1,7 @@
 extends BoxContainer
-## The burndown of the allowance or of one trip, quick logging, purchases and upcoming bills.
+## The burndown of the allowance, quick logging and the purchases of the period.
 
 var day := Dates.today()
-## "allowance" or "trip:<id>".
-var charge := "allowance"
 var period := {}
 var purchases: Array[Dictionary] = []
 
@@ -29,6 +27,11 @@ func _ready() -> void:
 	%QuickAmount.text_submitted.connect(func(_text: String) -> void: _quick_add())
 	%QuickText.text_submitted.connect(func(_text: String) -> void: _quick_add())
 	%Chart.readout = _readout
+	Help.on(%Amount, "allowance:amount")
+	Help.on(%Total, "allowance:amount")
+	Help.on(%Hint, "allowance:hint")
+	Help.on(%Period, "allowance:period")
+	Help.on(%QuickAdd, "allowance:quick")
 	App.book_changed.connect(func(_kinds: Array) -> void: refresh())
 	refresh()
 
@@ -40,41 +43,16 @@ func _move(direction: int) -> void:
 
 func refresh() -> void:
 	var book := App.book
-	if charge.begins_with("trip:") and not book.has("trip", charge.substr(5)):
-		charge = "allowance"
-	if charge == "allowance":
-		period = Budget.period_at(book.list("allowance", "from"), day)
-	else:
-		var trip := book.fetch("trip", charge.substr(5))
-		var start := Dates.parse(trip.from)
-		period = {"start": start, "end": maxi(Dates.parse(trip.to), start) + 1, "cents": trip.cents}
-	%Back.visible = charge == "allowance"
-	%Next.visible = charge == "allowance"
-	_fill_which()
+	period = Budget.period_at(book.list("allowance", "from"), day)
+	Ui.clear(%Which)
+	if book.may_write("allowance", "") and not App.phone:
+		%Which.add_child(Help.on(Ui.button("Set up", _edit_setup), "allowance:setup"))
 	purchases = book.list("purchase").filter(func(purchase: Dictionary) -> bool:
-		if purchase.charge != charge:
-			return false
 		var when := Dates.parse(purchase.date)
-		return charge != "allowance" or (when >= period.start and when < period.end))
+		return purchase.charge == "allowance" and when >= period.start and when < period.end)
 	purchases.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return [a.date, a.minute, a.id] < [b.date, b.minute, b.id])
 	_draw_chart()
 	_fill_lists()
-
-
-func _fill_which() -> void:
-	Ui.clear(%Which)
-	var entries := [["allowance", "Allowance"]]
-	for trip in App.book.list("trip", "from"):
-		if Dates.parse(trip.from) != Dates.NONE and Dates.parse(trip.to) >= Dates.today() - 60:
-			entries.append(["trip:" + trip.id, trip.name])
-	if entries.size() > 1:
-		var choice := Ui.options(entries, charge, func(value: String) -> void:
-			charge = value
-			refresh.call_deferred())
-		choice.custom_minimum_size.x = 104 if App.phone else 120
-		%Which.add_child(choice)
-	if App.book.may_write("allowance", "") and charge == "allowance" and not App.phone:
-		%Which.add_child(Ui.button("Set up", _edit_setup))
 
 
 func _now() -> float:
@@ -149,40 +127,8 @@ func _fill_lists() -> void:
 			mark = Color(member.color)
 		%Lists.add_child(Ui.entry("%s  %s" % [Dates.short_text(Dates.parse(purchase.date)), name if name != "" else "Purchase"],
 			Money.full(purchase.cents), who, func() -> void: _edit(purchase), mark))
-	_fill_bills()
-	if App.phone and charge == "allowance" and App.book.may_write("allowance", ""):
+	if App.phone and App.book.may_write("allowance", ""):
 		%Lists.add_child(Ui.button("Set up the allowance", _edit_setup))
-
-
-func _fill_bills() -> void:
-	var bills := App.book.list("bill")
-	if bills.is_empty():
-		return
-	var yearly := 0.0
-	var upcoming := []
-	for bill in bills:
-		yearly += Budget.yearly_bill(bill)
-		for due in Budget.bill_days(bill, Dates.today() - 60, Dates.today() + 120).slice(0, 1):
-			upcoming.append([due, bill])
-	upcoming.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	%Lists.add_child(HSeparator.new())
-	%Lists.add_child(Ui.label("Upcoming bills. Set aside %s a week." % Money.full(roundi(yearly / Budget.YEAR_DAYS * 7.0 / 100.0) * 100), 13, Palette.faint, true))
-	for entry: Array in upcoming:
-		var bill: Dictionary = entry[1]
-		var line := HBoxContainer.new()
-		var text := Ui.row("%s  %s" % [Dates.short_text(entry[0]), bill.name], Money.full(bill.cents), Palette.bad if entry[0] < Dates.today() else Color.TRANSPARENT)
-		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		line.add_child(text)
-		if App.book.may_write("bill", bill.id):
-			line.add_child(Ui.button("Paid", func() -> void: _pay(bill, entry[0]), 32.0))
-		%Lists.add_child(line)
-
-
-func _pay(bill: Dictionary, due: int) -> void:
-	App.report(App.book.commit([
-		{"k": "purchase", "r": Book.new_id(), "f": {"cents": bill.cents, "date": Dates.text(Dates.today()), "category": bill.name,
-			"member": App.book.meta.member_id, "charge": "bill:" + bill.id}},
-		{"k": "bill", "r": bill.id, "f": {"next": Dates.text(Budget.step_bill(bill, due)), "every": bill.every, "unit": bill.unit}}]), bill.name + " paid")
 
 
 func _quick_add() -> void:
@@ -194,24 +140,15 @@ func _quick_add() -> void:
 	var clock := Time.get_time_dict_from_system()
 	var today := Dates.today()
 	var inside: bool = today >= period.start and today < period.end
-	var when: int = today if inside or charge != "allowance" else period.start
+	var when: int = today if inside else period.start
 	var fields := {"cents": cents, "category": %QuickText.text.strip_edges(), "date": Dates.text(when),
-		"minute": clock.hour * 60 + clock.minute if when == today else 720, "member": App.book.meta.member_id, "charge": charge}
+		"minute": clock.hour * 60 + clock.minute if when == today else 720, "member": App.book.meta.member_id, "charge": "allowance"}
 	if App.change("purchase", Book.new_id(), fields):
 		%QuickAmount.clear()
 		%QuickText.clear()
 		%QuickAmount.release_focus()
 		%QuickText.release_focus()
 		App.notice.emit("%s logged" % Money.full(cents), false)
-
-
-func _charges() -> Array:
-	var entries := [["allowance", "Allowance"]]
-	for trip in App.book.list("trip", "from"):
-		entries.append(["trip:" + trip.id, "Trip: " + trip.name])
-	for bill in App.book.list("bill", "name"):
-		entries.append(["bill:" + bill.id, "Bill: " + bill.name])
-	return entries
 
 
 func _edit(purchase: Dictionary) -> void:
@@ -223,7 +160,7 @@ func _edit(purchase: Dictionary) -> void:
 		{"field": "category", "label": "What for", "type": "text"},
 		{"field": "note", "label": "Note", "type": "text"},
 		{"field": "date", "label": "Date", "type": "date"},
-		{"field": "charge", "label": "Counts against", "type": "choice", "options": _charges()}],
+		{"field": "charge", "label": "Counts as", "type": "choice", "options": [["allowance", "Everyday, from the allowance"], ["outside", "A large payment outside the allowance"]]}],
 		func(fields: Dictionary) -> String: return App.book.put("purchase", purchase.id, fields),
 		func() -> void: App.report(App.book.remove("purchase", purchase.id), "Deleted"))
 

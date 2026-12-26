@@ -1,5 +1,5 @@
 extends BoxContainer
-## What a purchase really costs: the same future with and without it.
+## What a purchase really costs: the same future with and without it. Only for looking, nothing here is spending.
 
 static var item := {}
 
@@ -34,6 +34,9 @@ func _ready() -> void:
 		%LossChart.custom_minimum_size.y = 110
 		%SavingsChart.custom_minimum_size.y = 110
 	%LossChart.readout = _loss_readout
+	Help.on(%Loss, "purchase:loss")
+	Help.on(%LossTitle, "purchase:chart")
+	Help.on(%SavingsTitle, "purchase:savings")
 	%SavingsChart.readout = _savings_readout
 	%LossChart.view_changed.connect(%SavingsChart.follow_x)
 	%SavingsChart.view_changed.connect(%LossChart.follow_x)
@@ -88,7 +91,7 @@ func _request_for(wanted_item: Dictionary) -> Dictionary:
 	wanted["chosen"] = App.chosen()
 	wanted["paths"] = App.path_count()
 	wanted["pace"] = "planned" if App.prefs.pace == "repeat" else App.prefs.pace
-	wanted["items"] = App.book.list("item").filter(func(other: Dictionary) -> bool: return other.status != "idea" and other.id != item.id)
+	wanted["alone"] = App.prefs.alone
 	wanted["item"] = wanted_item
 	return wanted
 
@@ -183,7 +186,7 @@ func _fill_loss() -> void:
 	Ui.clear(%Receipt)
 	var paid := ChartView.value_at(result.x, result.paid.paid, x)
 	var interest := ChartView.value_at(result.x, result.paid.interest, x)
-	%Receipt.add_child(Ui.label("%s, %s" % [item.name, Money.full(item.cents)], 16))
+	%Receipt.add_child(Help.on(Ui.label("%s, %s" % [item.name, Money.full(item.cents)], 16), "purchase:receipt"))
 	%Receipt.add_child(Ui.row("Price%s paid by then" % (" and running costs" if item.running > 0 else ""), Money.full_dollars(paid - interest)))
 	%Receipt.add_child(Ui.row("Loan interest", Money.full_dollars(interest)))
 	%Receipt.add_child(Ui.row("Growth you gave up", Money.full_dollars(lost + _resale(x) - paid)))
@@ -212,7 +215,7 @@ func _fill_bar() -> void:
 	var entries := []
 	var listed := false
 	for saved in App.book.list("item", "date"):
-		entries.append([saved.id, "%s (%s)" % [saved.name, saved.status]])
+		entries.append([saved.id, saved.name])
 		listed = listed or saved.id == item.id
 	if not listed:
 		entries.append([item.id, item.name + " (new)"])
@@ -244,47 +247,41 @@ func _fill_inputs() -> void:
 
 func _fill_options() -> void:
 	Ui.clear(%Options)
-	%Options.add_child(Ui.check("Down payment", with_down, func(on: bool) -> void:
+	%Options.add_child(Help.on(Ui.check("Down payment", with_down, func(on: bool) -> void:
 		with_down = on
-		request()))
-	%Options.add_child(Ui.check("Monthly costs", with_monthly, func(on: bool) -> void:
+		request()), "purchase:down"))
+	%Options.add_child(Help.on(Ui.check("Monthly costs", with_monthly, func(on: bool) -> void:
 		with_monthly = on
-		request()))
+		request()), "purchase:monthly"))
 	if _simple() or App.phone:
 		return
 	for destination in App.book.list("destination", "order"):
 		var box: CheckBox = Ui.check(destination.name, not destination.id in App.prefs.excluded, func(_on: bool) -> void: pass)
+		Help.on(box, "forecast:count")
 		box.toggled.connect(func(on: bool) -> void:
 			if App.set_chosen(destination.id, on):
 				request()
 			else:
 				box.set_pressed_no_signal(true))
 		%Options.add_child(box)
-	%Options.add_child(Ui.check("Log scale", App.prefs.log, func(on: bool) -> void:
+	%Options.add_child(Help.on(Ui.check("Log scale", App.prefs.log, func(on: bool) -> void:
 		App.prefs.log = on
 		App.save_prefs()
-		%SavingsChart.set_log(on)))
+		%SavingsChart.set_log(on)), "forecast:log"))
 
 
 func _fill_buttons() -> void:
 	Ui.clear(%Buttons)
-	if not App.book.may_write("item", item.id):
-		%Buttons.add_child(Ui.label("Only you see this. Ask an editor to share it.", 13, Palette.faint, true))
-		return
-	var wait := Ui.button("Sleep on it" if item.status == "idea" else "Back to idea", func() -> void:
-		if _store({"status": "idea"}):
-			App.notice.emit("Saved as an idea", false), 48.0)
-	var commit := HoldButton.new()
-	commit.text = {"idea": "Hold to commit", "planned": "Hold: bought it", "bought": "Bought"}[item.status]
-	commit.disabled = item.status == "bought"
-	commit.custom_minimum_size.y = 48
-	commit.held.connect(func() -> void:
-		var next: String = "planned" if item.status == "idea" else "bought"
-		if _store({"status": next}):
-			App.notice.emit("Marked as " + next, false))
-	for button: Button in [wait, commit]:
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		%Buttons.add_child(button)
+	if App.book.has("item", item.id):
+		%Buttons.add_child(Ui.label("Saved as an idea. It changes nothing else.", 13, Palette.faint, true))
+	elif not App.book.may_write("item", item.id):
+		%Buttons.add_child(Ui.label("Only you see this. It is not saved.", 13, Palette.faint, true))
+	else:
+		var save := Ui.button("Sleep on it", func() -> void:
+			if _store({"status": "idea"}):
+				App.notice.emit("Saved as an idea", false), 48.0)
+		save.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		%Buttons.add_child(Help.on(save, "purchase:save"))
 
 
 func _store(changes: Dictionary) -> bool:
@@ -331,7 +328,7 @@ func _edit() -> void:
 ## Two sliders: another price, and another down payment from nothing to the whole price.
 func _fill_cheaper() -> void:
 	Ui.clear(%Cheaper)
-	%Cheaper.add_child(Ui.label("What if?", 17))
+	%Cheaper.add_child(Help.on(Ui.label("What if?", 17), "purchase:whatif"))
 	_price_label = Ui.label("", 14)
 	_price_slider = _what_if_slider(0.1, 1.0)
 	_down_label = Ui.label("", 14, Color.TRANSPARENT, true)

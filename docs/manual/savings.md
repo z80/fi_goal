@@ -99,12 +99,14 @@ The card shows three numbers:
 | Line | Example | Meaning |
 |---|---|---|
 | Used in the forecast | $63,000 | The total you entered |
-| Allowance, bills and yearly trips | $56,139 | What the app knows in detail: the weekly allowance for a whole year, the bills, and the trips marked **Every year** |
-| Not itemized yet | $6,861 | The difference |
+| Allowance and planned expenses | $59,939 | What the app knows in detail: the weekly allowance for a whole year, and the planned expenses that come back |
+| Not itemized yet | $3,061 | The difference |
 
 The second line is only information. You can leave it like that.
 
-Once you have entered all your bills and trips, you can press **Edit** and let the forecast use **Allowance, bills and trips** instead of one total. Do not switch earlier, or the forecast will look too good.
+Once you have entered all your planned expenses, you can press **Edit** and let the forecast use **Allowance and planned expenses** instead of one total. Do not switch earlier, or the forecast will look too good.
+
+What you really spent is on the [Spending](spending.md) tab. After a full year, compare it with this amount and correct it.
 
 ## Goal
 

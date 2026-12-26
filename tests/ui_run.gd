@@ -22,6 +22,9 @@ func start() -> void:
 	await allowance()
 	await forecast()
 	await purchase()
+	await spending()
+	await leave_alone()
+	await tips()
 	await plan()
 	await family()
 	await phone()
@@ -111,6 +114,14 @@ func find_hint(text: String) -> Button:
 			return node
 	check("there is a button for " + text, false)
 	return null
+
+
+func field_text(label_text: String) -> String:
+	for node in form().find_children("*", "Label", true, false):
+		if node.text == label_text:
+			for edit in node.get_parent().find_children("*", "LineEdit", true, false):
+				return edit.text
+	return ""
 
 
 func checked(label_text: String) -> bool:
@@ -290,16 +301,109 @@ func purchase() -> void:
 	await press("Save")
 	await wait_until(func() -> bool: return screen().item.cents == 3000000 and screen().get_node("%Loss").text != before, "a cheaper car")
 	await press("Sleep on it")
-	check("the idea is saved", App.book.list("item").size() == 1 and App.book.list("item")[0].status == "idea")
-	var hold: HoldButton = find_button("Hold to commit")
-	hold.button_down.emit()
-	await get_tree().create_timer(1.0).timeout
-	hold.button_up.emit()
-	check("a short press does not commit", App.book.list("item")[0].status == "idea")
-	hold.button_down.emit()
-	await get_tree().create_timer(3.4).timeout
-	check("holding three seconds commits", App.book.list("item")[0].status == "planned", App.book.list("item")[0].status)
+	check("the idea is saved and nothing more can be done with it", App.book.list("item").size() == 1 and find_button("Sleep on it") == null)
+	check("ideas do not touch the allowance", App.book.list("purchase").all(func(purchase: Dictionary) -> bool: return purchase.charge == "allowance"))
 	await settle()
+
+
+func spending() -> void:
+	await tab("Spending")
+	var today := Dates.today()
+	var this_year := Dates.parts(today).x
+	App.book.put("bill", "tax", {"name": "Property tax", "cents": 420000, "unit": "years", "every": 1, "next": "%d-11-10" % this_year, "area": "tax"})
+	App.book.put("bill", "trip", {"name": "Grandparents", "cents": 250000, "unit": "once", "next": Dates.text(today), "area": "travel"})
+	await settle()
+	check("planned expenses are listed", screen().view.due.size() == 2, screen().view.due.size())
+	await click(find_hint("Log a payment for Property tax"))
+	check("the planned amount is filled in", field_text("Amount") == "4200" and field_text("What for") == "Property tax", field_text("Amount"))
+	fill("Amount", "4,315.20")
+	fill("Date paid", "%d-11-12" % this_year)
+	await shot("form_payment")
+	await press("Save")
+	check("the real amount counts", screen().view.outside[2] == 431520, screen().view.outside)
+	check("and belongs to the plan", screen().view.due[0].spent == 431520 or screen().view.due[1].spent == 431520)
+	for amount in ["640", "425"]:
+		await click(find_hint("Log a payment for Grandparents"))
+		fill("Amount", amount)
+		await press("Save")
+	check("a trip collects several payments", screen().view.outside[2] == 431520 + 106500, screen().view.outside)
+	await press("Log a payment")
+	fill("What for", "Dentist")
+	fill("Amount", "330")
+	await press("Save")
+	check("unplanned payments work too", screen().view.payments.size() == 4 and screen().view.outside[2] == 431520 + 106500 + 33000)
+	await shot("spending")
+	var week: Dictionary = Budget.period_at(App.book.list("allowance", "from"), today)
+	check("large payments stay out of the allowance", App.book.list("purchase").filter(func(purchase: Dictionary) -> bool: return purchase.charge == "allowance" and Dates.parse(purchase.date) >= week.start).all(func(purchase: Dictionary) -> bool: return purchase.cents < 100000))
+	await press("<")
+	check("other years can be opened", screen().get_node("%Year").text == str(this_year - 1))
+	await press(">")
+	# A large purchase logged in the wrong place moves over.
+	App.book.put("purchase", "wrong", {"cents": 5000000, "date": Dates.text(today), "category": "car", "charge": "allowance"})
+	await tab("Allowance")
+	check("a wrong purchase ruins the week", screen().get_node("%Total").text.begins_with("over"))
+	App.book.put("purchase", "wrong", {"charge": "outside", "due": ""})
+	await settle()
+	check("moved outside, the week is fine again", not screen().get_node("%Total").text.begins_with("over"))
+	App.book.remove("purchase", "wrong")
+	# Trips from older versions become planned expenses together with their payments.
+	App.book.put("trip", "old", {"name": "Old trip", "cents": 90000, "from": "2026-08-01", "to": "2026-08-09", "yearly": true})
+	App.book.put("purchase", "flight", {"cents": 30000, "date": "2026-07-02", "category": "Flight", "charge": "trip:old"})
+	var book_id: String = App.prefs.book
+	App.open_book(book_id)
+	var converted := App.book.fetch("bill", "old")
+	var flight := App.book.fetch("purchase", "flight")
+	check("an old trip becomes a planned expense", App.book.list("trip").is_empty() and converted.name == "Old trip" and converted.unit == "years" and converted.area == "travel" and converted.next == "2026-08-01", converted)
+	check("and keeps its payment", flight.charge == "bill:old" and flight.due == "2026-08-01" and flight.cents == 30000, flight)
+	App.book.commit([{"k": "bill", "r": "old", "f": {}, "del": true}, {"k": "purchase", "r": "flight", "f": {}, "del": true}])
+
+
+func leave_alone() -> void:
+	await tab("Forecast")
+	await wait_until(func() -> bool: return screen().result.ready and not screen().result.preview, "forecast")
+	var goal := App.book.export_records()
+	var before: Dictionary = screen().result
+	await click(find_button("Leave savings alone"))
+	await wait_until(func() -> bool: return screen().result != before, "savings left alone")
+	await settle()
+	var alone: Dictionary = screen().result
+	check("untouched savings end higher", alone.today.mid[-1] > before.today.mid[-1] * 2.0, [alone.today.mid[-1], before.today.mid[-1]])
+	check("the original plan follows the switch", alone.plan.mid[-1] > before.plan.mid[-1] * 2.0)
+	check("the balance today is the same", alone.real_y == before.real_y and absf(alone.today.mid[0] - before.today.mid[0]) < 0.01)
+	print("      goal ", screen().get_node("%Value1").text, ", ", screen().get_node("%Value3").text)
+	await shot("forecast_alone")
+	await click(find_button("Leave savings alone"))
+	await wait_until(func() -> bool: return screen().result.today.mid == before.today.mid, "savings used again")
+	check("the switch changes nothing in the book", App.book.export_records() == goal)
+
+
+func tips() -> void:
+	await tab("Forecast")
+	await wait_until(func() -> bool: return screen().result.ready and not screen().result.preview, "forecast for the tips")
+	await settle()
+	var missing := []
+	for node in shell().find_children("*", "Button", true, false):
+		if node.is_visible_in_tree() and node.tooltip_text == "" and not node is OptionButton:
+			missing.append(node.text)
+	check("every button on the forecast is explained", missing.is_empty(), missing)
+	check("chart lines are explained", screen().get_node("%Chart")._get_tooltip(Vector2(screen().get_node("%Chart").to_screen(screen().get_node("%Chart").handles[0].x, 1.0).x, 200)) != "")
+	var used := FileAccess.get_file_as_string("res://ui/parts/help.gd")
+	check("no line of a tip is too long", Array(Help.TEXTS.values()).all(func(text: String) -> bool: return Array(Help.break_lines(text).split("\n")).all(func(line: String) -> bool: return line.length() <= 60)), used.length())
+	get_viewport().gui_embed_subwindows = true
+	var target := find_button("Leave savings alone")
+	for step in 3:
+		var motion := InputEventMouseMotion.new()
+		motion.position = target.get_global_rect().get_center() + Vector2(step, 0)
+		motion.global_position = motion.position
+		motion.relative = Vector2(1, 0)
+		get_viewport().push_input(motion, true)
+		await get_tree().process_frame
+	await get_tree().create_timer(1.2).timeout
+	await shot("tooltip")
+	App.prefs.tips = false
+	await tab("Forecast")
+	check("the texts can be switched off", find_button("Leave savings alone").tooltip_text == "")
+	App.prefs.tips = true
 
 
 func plan() -> void:
@@ -354,19 +458,20 @@ func plan() -> void:
 	fill("Yearly passive income", "70000")
 	await press("Save")
 	check("an income of $70,000 at 3.5% needs $2,000,000", absf(PlanInput.goal_amount(App.book.fetch("goal")) - 2000000.0) < 0.01, App.book.fetch("goal"))
-	await press("Add bill")
+	await press("Add planned expense")
 	fill("Name", "Car insurance")
 	fill("Amount each time", "640")
-	fill("Next due", "2027-02-12")
+	for node in form().find_children("*", "OptionButton", true, false):
+		for index in node.item_count:
+			if node.get_item_metadata(index) is String and node.get_item_metadata(index) == "months":
+				node.select(index)
+				node.item_selected.emit(index)
+	await settle()
+	fill("Number of weeks, months or years between payments", "6")
+	fill("First date", "2027-02-12")
+	await shot("form_planned")
 	await press("Save")
-	check("a bill is added", App.book.list("bill").size() == 1 and App.book.list("bill")[0].cents == 64000)
-	await press("Add trip")
-	fill("Name", "Parents")
-	fill("Budget", "3,000")
-	fill("First day", "2026-12-20")
-	fill("Last day", "2027-01-02")
-	await press("Save")
-	check("a trip is added", App.book.list("trip").size() == 1)
+	check("a planned expense is added", App.book.list("bill").size() == 3 and App.book.list("bill").any(func(bill: Dictionary) -> bool: return bill.cents == 64000 and bill.unit == "months" and bill.every == 6), App.book.list("bill"))
 	await press("Add job")
 	await shot("form_job")
 	await press("Cancel")
@@ -454,6 +559,8 @@ func phone() -> void:
 	check("the narrow window uses the phone layout", App.phone)
 	await tab("Allowance")
 	await shot("phone_allowance")
+	await tab("Spending")
+	await shot("phone_spending")
 	await tab("Forecast")
 	await wait_until(func() -> bool: return screen().result.ready, "phone forecast")
 	await shot("phone_forecast")

@@ -74,6 +74,12 @@ static func make_theme() -> Theme:
 	theme.set_stylebox("focus", "CheckBox", _outline())
 	for state in ["checked", "unchecked"]:
 		theme.set_icon(state, "CheckBox", _check_icon(state == "checked"))
+	var tip := box(raised, 10, 8)
+	tip.border_color = hover
+	tip.set_border_width_all(1)
+	theme.set_stylebox("panel", "TooltipPanel", tip)
+	theme.set_color("font_color", "TooltipLabel", ink)
+	theme.set_font_size("font_size", "TooltipLabel", 14)
 	theme.set_stylebox("panel", "PopupMenu", box(raised, 8, 8))
 	theme.set_stylebox("hover", "PopupMenu", box(hover, 6, 6))
 	theme.set_color("font_color", "PopupMenu", ink)

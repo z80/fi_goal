@@ -27,17 +27,24 @@ const KINDS := {
 		"category": {"type": "text", "default": ""},
 		"note": {"type": "text", "default": ""},
 		"member": {"type": "text", "default": ""},
-		"charge": {"type": "text", "default": "allowance"},
+		# "allowance", "outside" (a large payment), or "bill:<id>" for a planned expense.
+		"charge": {"type": "text", "default": "allowance", "group": "charge"},
+		# The due date of the planned expense that this payment belongs to.
+		"due": {"type": "date", "default": "", "group": "charge"},
+		"area": {"type": "choice", "default": "other", "choices": ["insurance", "tax", "home", "car", "medical", "travel", "other"]},
 	},
+	# A planned expense outside the allowance: a bill, a tax, a trip.
 	"bill": {
 		"name": {"type": "text", "default": ""},
 		"cents": {"type": "cents", "default": 0, "min": 0},
 		"every": {"type": "int", "default": 6, "min": 1, "max": 120, "group": "when"},
-		"unit": {"type": "choice", "default": "months", "choices": ["weeks", "months", "years"], "group": "when"},
+		"unit": {"type": "choice", "default": "months", "choices": ["once", "weeks", "months", "years"], "group": "when"},
 		"next": {"type": "date", "default": "", "group": "when"},
 		"until": {"type": "date", "default": ""},
+		"area": {"type": "choice", "default": "other", "choices": ["insurance", "tax", "home", "car", "medical", "travel", "other"]},
 		"pause": {"type": "bool", "default": false},
 	},
+	# Only in older books; App turns trips into planned expenses.
 	"trip": {
 		"name": {"type": "text", "default": ""},
 		"cents": {"type": "cents", "default": 0, "min": 0},

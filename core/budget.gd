@@ -1,5 +1,5 @@
 class_name Budget
-## Allowance periods, bills and trips.
+## Allowance periods, planned expenses and the real spending of a year.
 
 const YEAR_DAYS := 365.25
 
@@ -63,7 +63,7 @@ static func yearly_allowance(setup: Dictionary) -> float:
 
 
 static func yearly_bill(bill: Dictionary) -> float:
-	var per_year: float = {"weeks": YEAR_DAYS / 7.0, "months": 12.0, "years": 1.0}[bill.unit]
+	var per_year: float = {"once": 0.0, "weeks": YEAR_DAYS / 7.0, "months": 12.0, "years": 1.0}[bill.unit]
 	return bill.cents * per_year / bill.every
 
 
@@ -96,7 +96,7 @@ static func bill_days(bill: Dictionary, from: int, to: int) -> PackedInt32Array:
 	var until := Dates.parse(bill.until)
 	if first == Dates.NONE:
 		return result
-	for step in 3000:
+	for step in (1 if bill.unit == "once" else 3000):
 		var day := step_bill(bill, first, step)
 		if day >= to or (until != Dates.NONE and day > until):
 			break
@@ -150,3 +150,79 @@ static func burndown(total_cents: int, length: float, purchases: Array[Dictionar
 			parts.append([at, left, at, after, "over" if after < 0.0 else ("good" if after >= ideal else "behind")])
 		from = at
 	return {"parts": parts, "left": left_cents, "ideal": roundi(total_cents * (1.0 - now / length))}
+
+
+## Planned and real spending of one calendar year.
+##
+## Everyday money counts from the period of the first logged purchase, so months before the app was used
+## do not look like savings. Only logged money counts as real. All amounts are cents.
+## "due" lists every planned expense of the year with what was paid for it.
+static func year_view(setups: Array[Dictionary], bills: Array[Dictionary], purchases: Array[Dictionary], year: int, today: int) -> Dictionary:
+	var start := Dates.from_parts(year, 1, 1)
+	var end := Dates.from_parts(year + 1, 1, 1)
+	var now := clampi(today + 1, start, end)
+	var length := end - start
+	var plan := PackedFloat64Array()
+	var real := PackedFloat64Array()
+	plan.resize(length)
+	real.resize(length)
+	var result := {"start": start, "end": end, "now": now, "allowance_from": Dates.NONE, "everyday": [0.0, 0.0, 0], "outside": [0.0, 0.0, 0], "areas": {}, "due": [], "payments": []}
+
+	var first := Dates.NONE
+	for purchase in purchases:
+		var day := Dates.parse(purchase.date)
+		if purchase.charge == "allowance" and day != Dates.NONE and (first == Dates.NONE or day < first):
+			first = day
+	if first != Dates.NONE and first < end and not setups.is_empty():
+		var day := maxi(start, period_at(setups, first).start)
+		result.allowance_from = day
+		while day < end:
+			var period := period_at(setups, day)
+			var share: float = float(period.cents) / (period.end - period.start)
+			for index in range(day, mini(period.end, end)):
+				plan[index - start] += share
+				result.everyday[0] += share
+				if index < now:
+					result.everyday[1] += share
+			day = period.end
+
+	var paid := {}
+	for purchase in purchases:
+		var day := Dates.parse(purchase.date)
+		if purchase.charge.begins_with("bill:"):
+			var key: String = purchase.charge.substr(5) + "|" + purchase.due
+			paid[key] = int(paid.get(key, 0)) + int(purchase.cents)
+		if day < start or day >= end:
+			continue
+		real[day - start] += purchase.cents
+		if purchase.charge == "allowance":
+			result.everyday[2] += int(purchase.cents)
+		else:
+			result.outside[2] += int(purchase.cents)
+			result.areas.get_or_add(purchase.area, [0, 0])[1] += int(purchase.cents)
+			result.payments.append(purchase)
+	for bill in bills:
+		for day in bill_days(bill, start, end):
+			var spent: int = paid.get(bill.id + "|" + Dates.text(day), 0)
+			result.due.append({"bill": bill, "day": day, "spent": spent, "open": spent == 0})
+			plan[day - start] += bill.cents
+			result.outside[0] += bill.cents
+			result.areas.get_or_add(bill.area, [0, 0])[0] += bill.cents
+			if day < now:
+				result.outside[1] += bill.cents
+	result.due.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.day < b.day)
+	result.payments.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return [a.date, a.minute, a.id] > [b.date, b.minute, b.id])
+
+	# Running totals in dollars for the chart, one point per day.
+	var x := PackedFloat64Array([Dates.to_x(start)])
+	var planned := PackedFloat64Array([0.0])
+	var real_x := PackedFloat64Array([Dates.to_x(start)])
+	var spent_so_far := PackedFloat64Array([0.0])
+	for index in length:
+		x.append(Dates.to_x(start + index + 1))
+		planned.append(planned[-1] + plan[index] / 100.0)
+		if start + index < now:
+			real_x.append(x[-1])
+			spent_so_far.append(spent_so_far[-1] + real[index] / 100.0)
+	result.merge({"x": x, "plan": planned, "real_x": real_x, "real": spent_so_far})
+	return result

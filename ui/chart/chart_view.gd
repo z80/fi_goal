@@ -234,6 +234,18 @@ func _drop_handle() -> void:
 	_dragging = -1
 
 
+func _get_tooltip(at: Vector2) -> String:
+	if not Help.enabled:
+		return ""
+	if _handle_near(at, MOUSE_REACH) >= 0:
+		return Help.break_lines(Help.TEXTS["chart:handle"])
+	if at.y > plot().end.y:
+		return Help.break_lines(Help.TEXTS["chart:years"])
+	if at.x < plot().position.x:
+		return Help.break_lines(Help.TEXTS["chart:values"])
+	return ""
+
+
 # ---------------------------------------------------------------- input
 
 func _gui_input(event: InputEvent) -> void:
@@ -433,7 +445,8 @@ func _draw_time_ticks(font: Font, area: Rect2) -> void:
 		var x := to_screen(value, 1.0).x
 		draw_line(Vector2(x, area.position.y), Vector2(x, area.end.y), Palette.grid)
 		var label := Dates.month_text(Dates.from_x(value)) if step < 1.0 else str(roundi(value))
-		draw_string(font, Vector2(x - 40, area.end.y + 19), label, HORIZONTAL_ALIGNMENT_CENTER, 80, 12, Palette.faint)
+		var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		draw_string(font, Vector2(clampf(x - width / 2.0, 0.0, size.x - width), area.end.y + 19), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Palette.faint)
 		index += 1
 
 
